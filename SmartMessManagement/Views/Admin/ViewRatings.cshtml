@@ -1,0 +1,98 @@
+@model List<MealRating>
+@{
+    ViewData["Title"] = "Meal Ratings";
+    Layout = "~/Views/Shared/_AuthLayout.cshtml";
+    string? search = ViewBag.Search;
+    var dishAverages = ViewBag.DishAverages as List<DishRatingData> ?? new();
+}
+
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+        <h4 style="color:var(--sm-green);font-weight:750;margin:0;"><i class="fas fa-star text-warning me-2"></i>Meal & Dish Ratings</h4>
+        <p class="text-muted mb-0" style="font-size:.9rem;">Review dish-by-dish popularity and student star ratings.</p>
+    </div>
+</div>
+
+<!-- DISH POPULARITY RANKING CARDS -->
+<div class="sm-card mb-4">
+    <h5 class="mb-3"><i class="fas fa-trophy text-warning me-2"></i>Overall Dish Scorecard</h5>
+    @if (dishAverages.Any())
+    {
+        <div class="row g-3">
+            @foreach (var dish in dishAverages)
+            {
+                <div class="col-sm-6 col-md-4 col-lg-3">
+                    <div class="p-3 rounded border" style="background:#fffdf7;">
+                        <strong style="color:var(--sm-green);display:block;font-size:.95rem;">@dish.DishName</strong>
+                        <div class="d-flex align-items-center gap-1 my-1">
+                            @for (int s = 1; s <= 5; s++)
+                            {
+                                <i class="fas fa-star @(s <= Math.Round(dish.AverageRating) ? "text-warning" : "text-muted")" style="font-size:.8rem;"></i>
+                            }
+                            <span class="fw-bold ms-1" style="color:#f57f17;">@dish.AverageRating.ToString("F1")</span>
+                        </div>
+                        <small class="text-muted">(@dish.TotalRatings reviews)</small>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <p class="text-muted">No dish ratings accumulated yet.</p>
+    }
+</div>
+
+<!-- SEARCH -->
+<div class="sm-card mb-4 py-3">
+    <form asp-action="ViewRatings" method="get" class="row g-3 align-items-center">
+        <div class="col-md-5">
+            <input type="text" name="search" class="sm-form-control" placeholder="Search dish name..." value="@search" />
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="sm-btn sm-btn-outline">Search</button>
+            <a asp-action="ViewRatings" class="sm-btn sm-btn-outline ms-1">Reset</a>
+        </div>
+    </form>
+</div>
+
+<!-- INDIVIDUAL RATINGS TABLE -->
+<div class="sm-card">
+    <h5><i class="fas fa-list me-2"></i>Individual Student Reviews</h5>
+    @if (Model.Any())
+    {
+        <table class="sm-table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Student</th>
+                    <th>Meal</th>
+                    <th>Dish Name</th>
+                    <th>Rating</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var r in Model)
+                {
+                    <tr>
+                        <td>@r.RatedAt.ToString("dd MMM yyyy")</td>
+                        <td>@r.User?.FullName</td>
+                        <td>@r.Meal?.MealName</td>
+                        <td><strong>@r.MenuItem?.DishName</strong></td>
+                        <td>
+                            @for (int s = 1; s <= 5; s++)
+                            {
+                                <i class="fas fa-star @(s <= r.Rating ? "text-warning" : "text-muted")" style="font-size:.85rem;"></i>
+                            }
+                            <span class="ms-1 fw-bold">@r.Rating/5</span>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <p class="text-muted">No ratings match your search.</p>
+    }
+</div>

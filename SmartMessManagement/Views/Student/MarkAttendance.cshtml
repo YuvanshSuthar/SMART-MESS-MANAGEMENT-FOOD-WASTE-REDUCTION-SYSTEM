@@ -1,0 +1,201 @@
+@model List<MealAttendanceViewModel>
+@{
+    ViewData["Title"] = "Mark Attendance";
+    Layout = "~/Views/Shared/_AuthLayout.cshtml";
+    var today = DateTime.Today;
+    var tomorrow = today.AddDays(1);
+}
+
+<div class="d-flex align-items-center justify-content-between mb-3">
+    <div>
+        <h4 style="color:var(--sm-green);font-weight:750;margin:0;"><i class="fas fa-calendar-check me-2"></i>Meal Attendance & Portion Selection</h4>
+        <p class="text-muted mb-0" style="font-size:.9rem;">
+            Mark attendance for <strong>Today</strong> and <strong>Tomorrow</strong> to help the kitchen cook the exact required quantity.
+        </p>
+    </div>
+    <span class="badge bg-light text-dark border p-2" style="font-size:.85rem;">
+        <i class="fas fa-clock text-primary me-1"></i> 2-Day Planning Window
+    </span>
+</div>
+
+<form asp-controller="Student" asp-action="MarkAttendance" method="post">
+    @Html.AntiForgeryToken()
+
+    @if (Model.Any())
+    {
+        var todayMeals = Model.Select((vm, idx) => (vm, idx)).Where(x => x.vm.MealDate.Date == today).ToList();
+        var tomorrowMeals = Model.Select((vm, idx) => (vm, idx)).Where(x => x.vm.MealDate.Date == tomorrow).ToList();
+
+        <!-- 1. TODAY'S MEALS SECTION -->
+        <div class="mb-4">
+            <div class="d-flex align-items-center gap-2 mb-3 pb-2" style="border-bottom:2px solid var(--sm-green);">
+                <i class="fas fa-calendar-day text-success fs-5"></i>
+                <h5 class="mb-0 fw-bold" style="color:var(--sm-green);">
+                    Present Day — Today (@today.ToString("dd MMMM yyyy, dddd"))
+                </h5>
+            </div>
+
+            @if (todayMeals.Any())
+            {
+                <div class="row g-3">
+                    @foreach (var item in todayMeals)
+                    {
+                        var i = item.idx;
+                        var m = item.vm;
+                        <div class="col-md-6 col-lg-3">
+                            <div class="sm-card h-100 d-flex flex-column justify-content-between mb-0" style="border-top:3px solid var(--sm-green);">
+                                <div>
+                                    <input type="hidden" name="[@i].MealID" value="@m.MealID" />
+                                    <input type="hidden" name="[@i].MealName" value="@m.MealName" />
+
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <h5 class="mb-0" style="color:var(--sm-green);font-size:1.15rem;">@m.MealName</h5>
+                                        <span class="badge" style="background:var(--sm-green);font-size:.72rem;">
+                                            @m.StartTime.ToString(@"hh\:mm")
+                                        </span>
+                                    </div>
+
+                                    <p class="text-muted mb-2" style="font-size:.8rem;">
+                                        <i class="far fa-clock me-1"></i>@m.StartTime.ToString(@"hh\:mm") - @m.EndTime.ToString(@"hh\:mm")
+                                    </p>
+
+                                    @if (m.MenuItems.Any())
+                                    {
+                                        <div class="mb-3">
+                                            @foreach (var dish in m.MenuItems.Take(4))
+                                            {
+                                                <span class="veg-badge @(dish.IsVegetarian ? "veg" : "non-veg") me-1 mb-1" style="font-size:.7rem;">
+                                                    @dish.DishName
+                                                </span>
+                                            }
+                                            @if (m.MenuItems.Count > 4)
+                                            {
+                                                <small class="text-muted">+@(m.MenuItems.Count - 4) more</small>
+                                            }
+                                        </div>
+                                    }
+                                </div>
+
+                                <div>
+                                    <div class="form-check form-switch mb-2 p-2 rounded" style="background:#f4f6e8;">
+                                        <input class="form-check-input ms-0 me-2" type="checkbox" name="[@i].WillAttend" value="true"
+                                               id="attend_@i" @(m.WillAttend ? "checked" : "") style="transform:scale(1.2);">
+                                        <label class="form-check-label fw-bold" for="attend_@i" style="font-size:.85rem;color:var(--sm-green);">
+                                            Will Attend
+                                        </label>
+                                    </div>
+
+                                    <div>
+                                        <label class="sm-label" style="font-size:.78rem;">Portion Size</label>
+                                        <select name="[@i].PortionSize" class="sm-form-control py-1" style="font-size:.85rem;">
+                                            @if (m.PortionSize == "Small") { <option value="Small" selected>🥄 Small</option> } else { <option value="Small">🥄 Small</option> }
+                                            @if (m.PortionSize == "Medium") { <option value="Medium" selected>🍽️ Medium</option> } else { <option value="Medium">🍽️ Medium</option> }
+                                            @if (m.PortionSize == "Large") { <option value="Large" selected>🍛 Large</option> } else { <option value="Large">🍛 Large</option> }
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <p class="text-muted">No meals scheduled for today.</p>
+            }
+        </div>
+
+        <!-- 2. TOMORROW'S MEALS SECTION -->
+        <div class="mb-4">
+            <div class="d-flex align-items-center gap-2 mb-3 pb-2" style="border-bottom:2px solid var(--sm-orange);">
+                <i class="fas fa-calendar-plus fs-5" style="color:var(--sm-orange);"></i>
+                <h5 class="mb-0 fw-bold" style="color:var(--sm-orange);">
+                    Next Day — Tomorrow (@tomorrow.ToString("dd MMMM yyyy, dddd"))
+                </h5>
+            </div>
+
+            @if (tomorrowMeals.Any())
+            {
+                <div class="row g-3">
+                    @foreach (var item in tomorrowMeals)
+                    {
+                        var i = item.idx;
+                        var m = item.vm;
+                        <div class="col-md-6 col-lg-3">
+                            <div class="sm-card h-100 d-flex flex-column justify-content-between mb-0" style="border-top:3px solid var(--sm-orange);">
+                                <div>
+                                    <input type="hidden" name="[@i].MealID" value="@m.MealID" />
+                                    <input type="hidden" name="[@i].MealName" value="@m.MealName" />
+
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <h5 class="mb-0" style="color:var(--sm-green);font-size:1.15rem;">@m.MealName</h5>
+                                        <span class="badge" style="background:var(--sm-orange);font-size:.72rem;">
+                                            @m.StartTime.ToString(@"hh\:mm")
+                                        </span>
+                                    </div>
+
+                                    <p class="text-muted mb-2" style="font-size:.8rem;">
+                                        <i class="far fa-clock me-1"></i>@m.StartTime.ToString(@"hh\:mm") - @m.EndTime.ToString(@"hh\:mm")
+                                    </p>
+
+                                    @if (m.MenuItems.Any())
+                                    {
+                                        <div class="mb-3">
+                                            @foreach (var dish in m.MenuItems.Take(4))
+                                            {
+                                                <span class="veg-badge @(dish.IsVegetarian ? "veg" : "non-veg") me-1 mb-1" style="font-size:.7rem;">
+                                                    @dish.DishName
+                                                </span>
+                                            }
+                                            @if (m.MenuItems.Count > 4)
+                                            {
+                                                <small class="text-muted">+@(m.MenuItems.Count - 4) more</small>
+                                            }
+                                        </div>
+                                    }
+                                </div>
+
+                                <div>
+                                    <div class="form-check form-switch mb-2 p-2 rounded" style="background:#fdf5eb;">
+                                        <input class="form-check-input ms-0 me-2" type="checkbox" name="[@i].WillAttend" value="true"
+                                               id="attend_@i" @(m.WillAttend ? "checked" : "") style="transform:scale(1.2);">
+                                        <label class="form-check-label fw-bold" for="attend_@i" style="font-size:.85rem;color:var(--sm-orange);">
+                                            Will Attend
+                                        </label>
+                                    </div>
+
+                                    <div>
+                                        <label class="sm-label" style="font-size:.78rem;">Portion Size</label>
+                                        <select name="[@i].PortionSize" class="sm-form-control py-1" style="font-size:.85rem;">
+                                            @if (m.PortionSize == "Small") { <option value="Small" selected>🥄 Small</option> } else { <option value="Small">🥄 Small</option> }
+                                            @if (m.PortionSize == "Medium") { <option value="Medium" selected>🍽️ Medium</option> } else { <option value="Medium">🍽️ Medium</option> }
+                                            @if (m.PortionSize == "Large") { <option value="Large" selected>🍛 Large</option> } else { <option value="Large">🍛 Large</option> }
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <p class="text-muted">No meals scheduled for tomorrow.</p>
+            }
+        </div>
+
+        <div class="mt-4 pt-2">
+            <button type="submit" class="sm-btn sm-btn-primary py-2 px-4" style="font-size:1rem;">
+                <i class="fas fa-save me-1"></i> Save Attendance & Portions
+            </button>
+        </div>
+    }
+    else
+    {
+        <div class="sm-card text-center py-5">
+            <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+            <h5 class="text-muted">No meals found for today or tomorrow</h5>
+            <p class="text-muted">Please check back once the mess staff uploads the schedule.</p>
+        </div>
+    }
+</form>

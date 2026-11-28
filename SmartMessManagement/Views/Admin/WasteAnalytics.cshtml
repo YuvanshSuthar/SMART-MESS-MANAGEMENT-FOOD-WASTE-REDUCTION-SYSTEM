@@ -1,0 +1,182 @@
+@{
+    ViewData["Title"] = "Waste Analytics";
+    Layout = "~/Views/Shared/_AuthLayout.cshtml";
+    var dailyData = ViewBag.DailyData as List<DailyWasteData> ?? new();
+    var topWasted = ViewBag.TopWasted as List<DishWasteData> ?? new();
+    decimal totalPrep = ViewBag.TotalPrepared ?? 0m;
+    decimal totalServed = ViewBag.TotalServed ?? 0m;
+    decimal totalWaste = ViewBag.TotalWasted ?? 0m;
+    decimal wasteRate = totalPrep > 0 ? (totalWaste / totalPrep) * 100 : 0m;
+    DateTime startDate = ViewBag.StartDate;
+    DateTime endDate = ViewBag.EndDate;
+}
+
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+        <h4 style="color:var(--sm-green);font-weight:750;margin:0;"><i class="fas fa-chart-pie me-2"></i>In-Depth Food Waste Analytics</h4>
+        <p class="text-muted mb-0" style="font-size:.9rem;">Understand food preparation efficiency, leftovers, and waste patterns over time.</p>
+    </div>
+    <a asp-action="Reports" class="sm-btn sm-btn-primary sm-btn-sm"><i class="fas fa-file-export"></i> Export Report</a>
+</div>
+
+<!-- DATE SELECTOR -->
+<div class="sm-card mb-4 py-3">
+    <form asp-action="WasteAnalytics" method="get" class="row g-3 align-items-end">
+        <div class="col-md-4">
+            <label class="sm-label">From Date</label>
+            <input type="date" name="startDate" class="sm-form-control" value="@startDate.ToString("yyyy-MM-dd")" />
+        </div>
+        <div class="col-md-4">
+            <label class="sm-label">To Date</label>
+            <input type="date" name="endDate" class="sm-form-control" value="@endDate.ToString("yyyy-MM-dd")" />
+        </div>
+        <div class="col-md-4">
+            <button type="submit" class="sm-btn sm-btn-outline me-2">Apply Date Range</button>
+            <a asp-action="WasteAnalytics" class="sm-btn sm-btn-outline">Reset (30 Days)</a>
+        </div>
+    </form>
+</div>
+
+<!-- METRIC SUMMARY CARDS -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-lg-3">
+        <div class="sm-stat-card">
+            <div class="stat-label">Total Prepared</div>
+            <div class="stat-value text-primary">@totalPrep.ToString("F1") <span style="font-size:1rem;">kg</span></div>
+            <small class="text-muted">Total food cooked</small>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="sm-stat-card">
+            <div class="stat-label">Total Served</div>
+            <div class="stat-value text-success">@totalServed.ToString("F1") <span style="font-size:1rem;">kg</span></div>
+            <small class="text-muted">Consumed by students</small>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="sm-stat-card">
+            <div class="stat-label">Total Leftover / Wasted</div>
+            <div class="stat-value text-danger">@totalWaste.ToString("F1") <span style="font-size:1rem;">kg</span></div>
+            <small class="text-muted">Sent to compost/discarded</small>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="sm-stat-card">
+            <div class="stat-label">Overall Waste Percentage</div>
+            <div class="stat-value" style="color:@(wasteRate > 20 ? "#c62828" : "var(--sm-green)");">@wasteRate.ToString("F1")%</div>
+            <small class="text-muted">Target threshold: &lt;15%</small>
+        </div>
+    </div>
+</div>
+
+<!-- CHARTS -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-8">
+        <div class="sm-card h-100">
+            <h5 class="mb-3"><i class="fas fa-chart-area me-2"></i>Daily Prepared vs Wasted Timeline (kg)</h5>
+            <canvas id="timelineChart" height="260"></canvas>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="sm-card h-100">
+            <h5 class="mb-3"><i class="fas fa-chart-pie me-2"></i>Most Wasted Dishes Breakdown</h5>
+            <canvas id="doughnutChart" height="260"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- TOP WASTED ITEMS TABLE -->
+<div class="sm-card">
+    <h5 class="mb-3"><i class="fas fa-exclamation-triangle text-danger me-2"></i>High-Waste Food Items</h5>
+    @if (topWasted.Any())
+    {
+        <table class="sm-table">
+            <thead>
+                <tr>
+                    <th>Food Item</th>
+                    <th>Total Cooked</th>
+                    <th>Total Wasted</th>
+                    <th>Waste %</th>
+                    <th>System Suggestion</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in topWasted)
+                {
+                    <tr>
+                        <td><strong>@item.DishName</strong></td>
+                        <td>@item.TotalPrepared.ToString("F1") kg</td>
+                        <td class="text-danger fw-bold">@item.TotalWasted.ToString("F1") kg</td>
+                        <td>
+                            <span class="badge @(item.WastePercentage > 25 ? "bg-danger" : "bg-warning text-dark")">
+                                @item.WastePercentage.ToString("F1")%
+                            </span>
+                        </td>
+                        <td>
+                            @if (item.WastePercentage > 25)
+                            {
+                                <span class="text-danger"><i class="fas fa-arrow-down me-1"></i>Reduce prep by ~@(Math.Round(item.WastePercentage / 2))%</span>
+                            }
+                            else
+                            {
+                                <span class="text-success"><i class="fas fa-check me-1"></i>Normal variance</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <p class="text-muted">No waste records logged in this timeframe.</p>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        const daily = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(dailyData));
+        const labels = daily.map(d => new Date(d.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }));
+        const prep = daily.map(d => d.prepared);
+        const wasted = daily.map(d => d.wasted);
+
+        new Chart(document.getElementById('timelineChart'), {
+            type: 'line',
+            data: {
+                labels: labels.length ? labels : ['Day 1', 'Day 2', 'Day 3', 'Day 4'],
+                datasets: [
+                    {
+                        label: 'Prepared (kg)',
+                        data: prep.length ? prep : [100, 120, 110, 105],
+                        borderColor: '#304c32',
+                        backgroundColor: 'rgba(48, 76, 50, 0.1)',
+                        fill: true,
+                        tension: 0.3
+                    },
+                    {
+                        label: 'Wasted (kg)',
+                        data: wasted.length ? wasted : [15, 25, 12, 18],
+                        borderColor: '#c62828',
+                        backgroundColor: 'rgba(198, 40, 40, 0.1)',
+                        fill: true,
+                        tension: 0.3
+                    }
+                ]
+            },
+            options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+        });
+
+        const topItems = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(topWasted.Take(5)));
+        new Chart(document.getElementById('doughnutChart'), {
+            type: 'doughnut',
+            data: {
+                labels: topItems.length ? topItems.map(i => i.dishName) : ['Rice', 'Dal', 'Curry', 'Roti', 'Others'],
+                datasets: [{
+                    data: topItems.length ? topItems.map(i => i.totalWasted) : [40, 25, 20, 10, 5],
+                    backgroundColor: ['#c62828', '#c66b2e', '#e67e22', '#f39c12', '#7f8c8d']
+                }]
+            },
+            options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+        });
+    </script>
+}

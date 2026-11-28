@@ -1,0 +1,175 @@
+@model StaffDashboardViewModel
+@{ ViewData["Title"] = "Mess Staff Dashboard"; Layout = "~/Views/Shared/_AuthLayout.cshtml"; }
+
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+        <h4 style="color:var(--sm-green);font-weight:750;margin:0;">Kitchen Staff Dashboard 👨‍🍳</h4>
+        <p class="text-muted mb-0" style="font-size:.9rem;">Overview of today's meal prep demand and food waste metrics.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="CreateMeal" class="sm-btn sm-btn-primary"><i class="fas fa-plus"></i> Add New Meal</a>
+        <a asp-action="RecordWaste" class="sm-btn sm-btn-orange"><i class="fas fa-trash-alt"></i> Record Waste</a>
+    </div>
+</div>
+
+<!-- STAT CARDS -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-lg-3">
+        <div class="sm-stat-card">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="stat-label">Expected Attendance</span>
+                <div class="stat-icon" style="background:#e8f5e9;color:#2e7d32;"><i class="fas fa-user-check"></i></div>
+            </div>
+            <div class="stat-value">@Model.TodayExpectedCount</div>
+            <small class="text-muted">Students attending today</small>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="sm-stat-card">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="stat-label">Food Prepared Today</span>
+                <div class="stat-icon" style="background:#e3f2fd;color:#1565c0;"><i class="fas fa-weight-hanging"></i></div>
+            </div>
+            <div class="stat-value">@Model.TotalFoodPreparedToday.ToString("F1") <span style="font-size:1rem;">kg</span></div>
+            <small class="text-muted">Total logged for today</small>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="sm-stat-card">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="stat-label">Food Served Today</span>
+                <div class="stat-icon" style="background:#f3e5f5;color:#7b1fa2;"><i class="fas fa-utensils"></i></div>
+            </div>
+            <div class="stat-value">@Model.TotalFoodServedToday.ToString("F1") <span style="font-size:1rem;">kg</span></div>
+            <small class="text-muted">Consumed by students</small>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="sm-stat-card">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="stat-label">Food Wasted Today</span>
+                <div class="stat-icon" style="background:#ffebee;color:#c62828;"><i class="fas fa-trash"></i></div>
+            </div>
+            <div class="stat-value" style="color:#c62828;">@Model.TotalFoodWastedToday.ToString("F1") <span style="font-size:1rem;">kg</span></div>
+            @{
+                var wastePct = Model.TotalFoodPreparedToday > 0 ? (Model.TotalFoodWastedToday / Model.TotalFoodPreparedToday) * 100 : 0;
+            }
+            <small class="text-danger fw-bold">@wastePct.ToString("F1")% waste rate</small>
+        </div>
+    </div>
+</div>
+
+<!-- TODAY'S MEALS & ATTENDANCE -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-7">
+        <div class="sm-card h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0"><i class="fas fa-clock me-2"></i>Today's Meals Schedule</h5>
+                <a asp-action="ManageMenu" class="sm-btn sm-btn-outline sm-btn-sm">Manage</a>
+            </div>
+            @if (Model.TodayMeals.Any())
+            {
+                <table class="sm-table">
+                    <thead>
+                        <tr>
+                            <th>Meal</th>
+                            <th>Time</th>
+                            <th>Description</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var meal in Model.TodayMeals)
+                        {
+                            <tr>
+                                <td><strong>@meal.MealName</strong></td>
+                                <td>@meal.StartTime.ToString(@"hh\:mm") - @meal.EndTime.ToString(@"hh\:mm")</td>
+                                <td>@(meal.MenuDescription ?? "—")</td>
+                                <td>
+                                    <a asp-action="EditMeal" asp-route-id="@meal.MealID" class="sm-btn sm-btn-outline sm-btn-sm">Edit</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+            else
+            {
+                <div class="text-center py-4">
+                    <p class="text-muted">No meals created for today yet.</p>
+                    <a asp-action="CreateMeal" class="sm-btn sm-btn-primary sm-btn-sm">Create Today's Meal</a>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- QUICK ACTIONS -->
+    <div class="col-lg-5">
+        <div class="sm-card h-100">
+            <h5 class="mb-3"><i class="fas fa-bolt me-2"></i>Staff Operations</h5>
+            <div class="d-grid gap-2">
+                <a asp-action="ViewAttendance" class="sm-btn sm-btn-outline d-flex justify-content-between align-items-center py-3">
+                    <span><i class="fas fa-users me-2"></i>Check Today's Expected Attendance</span>
+                    <i class="fas fa-arrow-right"></i>
+                </a>
+                <a asp-action="RecordWaste" class="sm-btn sm-btn-outline d-flex justify-content-between align-items-center py-3">
+                    <span><i class="fas fa-balance-scale me-2"></i>Log Meal Waste Data</span>
+                    <i class="fas fa-arrow-right"></i>
+                </a>
+                <a asp-action="ManageMenu" class="sm-btn sm-btn-outline d-flex justify-content-between align-items-center py-3">
+                    <span><i class="fas fa-calendar-alt me-2"></i>Plan Upcoming Menus</span>
+                    <i class="fas fa-arrow-right"></i>
+                </a>
+                <a asp-action="WasteHistory" class="sm-btn sm-btn-outline d-flex justify-content-between align-items-center py-3">
+                    <span><i class="fas fa-file-invoice me-2"></i>View Historical Waste Logs</span>
+                    <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- RECENT WASTE RECORDS -->
+<div class="sm-card">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="mb-0"><i class="fas fa-history me-2"></i>Recent Food Waste Records</h5>
+        <a asp-action="WasteHistory" class="sm-btn sm-btn-outline sm-btn-sm">View All Logs</a>
+    </div>
+    @if (Model.RecentWasteRecords.Any())
+    {
+        <table class="sm-table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Meal</th>
+                    <th>Food Item</th>
+                    <th>Prepared</th>
+                    <th>Served</th>
+                    <th>Wasted</th>
+                    <th>Waste %</th>
+                    <th>Remarks</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var w in Model.RecentWasteRecords)
+                {
+                    var pct = w.QuantityPrepared > 0 ? (w.QuantityWasted / w.QuantityPrepared) * 100 : 0;
+                    <tr>
+                        <td>@w.WasteDate.ToString("dd MMM yyyy")</td>
+                        <td>@w.Meal?.MealName</td>
+                        <td><strong>@w.FoodItem</strong></td>
+                        <td>@w.QuantityPrepared kg</td>
+                        <td>@w.QuantityServed kg</td>
+                        <td class="text-danger fw-bold">@w.QuantityWasted kg</td>
+                        <td><span class="badge @(pct > 25 ? "bg-danger" : "bg-warning text-dark")">@pct.ToString("F1")%</span></td>
+                        <td>@(w.Remarks ?? "—")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <p class="text-muted">No waste records logged yet.</p>
+    }
+</div>

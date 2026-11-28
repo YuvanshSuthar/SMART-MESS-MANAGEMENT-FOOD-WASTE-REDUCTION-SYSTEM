@@ -1,0 +1,200 @@
+@model ReportViewModel
+@{
+    ViewData["Title"] = "Reports & Analytics";
+    Layout = "~/Views/Shared/_AuthLayout.cshtml";
+}
+
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+        <h4 style="color:var(--sm-green);font-weight:750;margin:0;"><i class="fas fa-file-alt me-2"></i>Generate Reports & Exports</h4>
+        <p class="text-muted mb-0" style="font-size:.9rem;">Generate daily/monthly waste logs, student feedback reports, and popular dish lists with CSV/Excel export.</p>
+    </div>
+</div>
+
+<!-- REPORT CONFIGURATION FORM -->
+<div class="sm-card mb-4">
+    <h5 class="mb-3">Report Parameters</h5>
+    <form asp-action="Reports" method="post">
+        @Html.AntiForgeryToken()
+        <div class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label asp-for="ReportType" class="sm-label">Report Category *</label>
+                <select asp-for="ReportType" class="sm-form-control">
+                    <option value="Daily">Daily Waste Breakdown</option>
+                    <option value="Monthly">Monthly Summary Report</option>
+                    <option value="Feedback">Student Feedback & Complaints</option>
+                    <option value="Popular">Popular & Top-Rated Dishes</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label asp-for="StartDate" class="sm-label">Start Date *</label>
+                <input asp-for="StartDate" type="date" class="sm-form-control" />
+            </div>
+            <div class="col-md-3">
+                <label asp-for="EndDate" class="sm-label">End Date *</label>
+                <input asp-for="EndDate" type="date" class="sm-form-control" />
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="sm-btn sm-btn-primary flex-fill">
+                    <i class="fas fa-filter"></i> Generate
+                </button>
+                <a asp-action="ExportReport"
+                   asp-route-type="@Model.ReportType"
+                   asp-route-startDate="@Model.StartDate.ToString("yyyy-MM-dd")"
+                   asp-route-endDate="@Model.EndDate.ToString("yyyy-MM-dd")"
+                   class="sm-btn sm-btn-orange" title="Export as CSV/Excel">
+                    <i class="fas fa-file-csv"></i> Export CSV
+                </a>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- REPORT RESULTS AREA -->
+@if (Model.HasData)
+{
+    <!-- TOTALS BAR -->
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-lg-3">
+            <div class="sm-stat-card">
+                <div class="stat-label">Total Prepared</div>
+                <div class="stat-value text-primary">@Model.TotalPrepared.ToString("F1") kg</div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="sm-stat-card">
+                <div class="stat-label">Total Served</div>
+                <div class="stat-value text-success">@Model.TotalServed.ToString("F1") kg</div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="sm-stat-card">
+                <div class="stat-label">Total Wasted</div>
+                <div class="stat-value text-danger">@Model.TotalWasted.ToString("F1") kg</div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="sm-stat-card">
+                <div class="stat-label">Overall Waste %</div>
+                <div class="stat-value" style="color:@(Model.OverallWastePercentage > 20 ? "#c62828" : "var(--sm-green)");">
+                    @Model.OverallWastePercentage.ToString("F1")%
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="sm-card">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="mb-0">Report Results: @Model.ReportType Report (@Model.StartDate.ToString("dd MMM yyyy") to @Model.EndDate.ToString("dd MMM yyyy"))</h5>
+            <a asp-action="ExportReport"
+               asp-route-type="@Model.ReportType"
+               asp-route-startDate="@Model.StartDate.ToString("yyyy-MM-dd")"
+               asp-route-endDate="@Model.EndDate.ToString("yyyy-MM-dd")"
+               class="sm-btn sm-btn-outline sm-btn-sm">
+                <i class="fas fa-download"></i> Download CSV
+            </a>
+        </div>
+
+        @if (Model.ReportType == "Daily" || Model.ReportType == "Monthly")
+        {
+            @if (Model.DailyWaste.Any())
+            {
+                <table class="sm-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Food Prepared (kg)</th>
+                            <th>Food Served (kg)</th>
+                            <th>Food Wasted (kg)</th>
+                            <th>Waste %</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in Model.DailyWaste)
+                        {
+                            <tr>
+                                <td><strong>@row.Date.ToString("dd MMM yyyy, dddd")</strong></td>
+                                <td>@row.Prepared.ToString("F1") kg</td>
+                                <td>@row.Served.ToString("F1") kg</td>
+                                <td class="text-danger fw-bold">@row.Wasted.ToString("F1") kg</td>
+                                <td>
+                                    <span class="badge @(row.WastePercentage > 25 ? "bg-danger" : "bg-warning text-dark")">
+                                        @row.WastePercentage.ToString("F1")%
+                                    </span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+            else
+            {
+                <p class="text-muted">No waste logs recorded in this period.</p>
+            }
+        }
+        else if (Model.ReportType == "Feedback")
+        {
+            @if (Model.FeedbackList.Any())
+            {
+                <table class="sm-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Student</th>
+                            <th>Meal</th>
+                            <th>Category</th>
+                            <th>Comment</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var fb in Model.FeedbackList)
+                        {
+                            <tr>
+                                <td>@fb.SubmittedAt.ToString("dd MMM yyyy")</td>
+                                <td>@fb.User?.FullName</td>
+                                <td>@fb.Meal?.MealName</td>
+                                <td><span class="badge" style="background:var(--sm-orange);">@fb.Category</span></td>
+                                <td>@fb.Comment</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+            else
+            {
+                <p class="text-muted">No feedback found for the selected period.</p>
+            }
+        }
+        else if (Model.ReportType == "Popular")
+        {
+            @if (Model.DishRatings.Any())
+            {
+                <table class="sm-table">
+                    <thead>
+                        <tr>
+                            <th>Dish Name</th>
+                            <th>Average Star Rating</th>
+                            <th>Total Ratings Received</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var d in Model.DishRatings)
+                        {
+                            <tr>
+                                <td><strong>@d.DishName</strong></td>
+                                <td>
+                                    <span class="text-warning fw-bold"><i class="fas fa-star me-1"></i>@d.AverageRating.ToString("F1") / 5</span>
+                                </td>
+                                <td>@d.TotalRatings ratings</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+            else
+            {
+                <p class="text-muted">No dish ratings found for the selected period.</p>
+            }
+        }
+    </div>
+}

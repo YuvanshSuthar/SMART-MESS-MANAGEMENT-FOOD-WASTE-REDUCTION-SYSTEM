@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Smart Mess</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --sm-cream: #faf6e9;
+            --sm-green: #304c32;
+            --sm-green-dark: #29442e;
+            --sm-green-light: #e9ebd8;
+            --sm-orange: #c66b2e;
+            --sm-orange-light: #fbf0df;
+            --sm-text: #303a2e;
+            --sm-muted: #696b61;
+            --sm-sidebar-w: 260px;
+        }
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; background: var(--sm-cream); color: var(--sm-text); }
+
+        /* TOP NAVBAR */
+        .sm-navbar {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 1030;
+            height: 60px; display: flex; align-items: center; justify-content: space-between;
+            padding: 0 24px; background: var(--sm-green); color: #fff;
+            box-shadow: 0 2px 8px rgba(0,0,0,.15);
+        }
+        .sm-navbar-brand { color: #fff; font-size: 1.3rem; font-weight: 700; text-decoration: none; display: flex; align-items: center; gap: 10px; }
+        .sm-navbar-brand:hover { color: #fff; }
+        .sm-navbar-brand .brand-dot { width: 32px; height: 32px; border-radius: 50%; background: var(--sm-green-light); color: var(--sm-green); display: grid; place-items: center; font-size: .9rem; }
+        .sm-navbar-right { display: flex; align-items: center; gap: 18px; }
+        .sm-navbar-right a, .sm-navbar-right button { color: #e8e8e0; text-decoration: none; background: none; border: none; cursor: pointer; font-size: .9rem; }
+        .sm-navbar-right a:hover, .sm-navbar-right button:hover { color: #fff; }
+        .sm-notif-badge { position: relative; }
+        .sm-notif-badge .badge { position: absolute; top: -6px; right: -8px; font-size: .65rem; }
+        .sm-toggle-btn { display: none; background: none; border: none; color: #fff; font-size: 1.4rem; cursor: pointer; }
+
+        /* SIDEBAR */
+        .sm-sidebar {
+            position: fixed; top: 60px; left: 0; bottom: 0; width: var(--sm-sidebar-w);
+            background: #fffdf7; border-right: 1px solid #e8e3d5;
+            overflow-y: auto; z-index: 1020; transition: transform .25s;
+            padding: 20px 0;
+        }
+        .sm-sidebar .nav-section { padding: 0 20px; margin-bottom: 8px; font-size: .7rem; font-weight: 700; letter-spacing: 2px; color: var(--sm-muted); text-transform: uppercase; }
+        .sm-sidebar a {
+            display: flex; align-items: center; gap: 12px;
+            padding: 11px 24px; color: var(--sm-text); text-decoration: none;
+            font-size: .9rem; font-weight: 500; border-left: 3px solid transparent; transition: all .15s;
+        }
+        .sm-sidebar a:hover { background: var(--sm-green-light); color: var(--sm-green); border-left-color: var(--sm-green); }
+        .sm-sidebar a.active { background: var(--sm-green-light); color: var(--sm-green); font-weight: 650; border-left-color: var(--sm-green); }
+        .sm-sidebar a i { width: 20px; text-align: center; font-size: 1rem; }
+
+        /* MAIN CONTENT */
+        .sm-main { margin-left: var(--sm-sidebar-w); margin-top: 60px; padding: 28px 32px; min-height: calc(100vh - 60px); }
+
+        /* CARDS */
+        .sm-stat-card {
+            background: #fffdf7; border: 1px solid #ece7d9; border-radius: 16px;
+            padding: 22px 24px; box-shadow: 0 3px 12px rgba(80,68,42,.04);
+        }
+        .sm-stat-card .stat-icon { width: 48px; height: 48px; border-radius: 12px; display: grid; place-items: center; font-size: 1.2rem; }
+        .sm-stat-card .stat-value { font-size: 1.8rem; font-weight: 750; color: var(--sm-green); letter-spacing: -1px; }
+        .sm-stat-card .stat-label { font-size: .82rem; color: var(--sm-muted); }
+
+        .sm-card { background: #fffdf7; border: 1px solid #ece7d9; border-radius: 16px; padding: 24px; box-shadow: 0 3px 12px rgba(80,68,42,.04); margin-bottom: 24px; }
+        .sm-card h5 { color: var(--sm-green); font-weight: 700; margin-bottom: 16px; }
+
+        .sm-btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 22px; border: none; border-radius: 50px; font-weight: 600; font-size: .88rem; cursor: pointer; transition: all .2s; text-decoration: none; }
+        .sm-btn-primary { background: var(--sm-green); color: #fff; }
+        .sm-btn-primary:hover { background: var(--sm-green-dark); color: #fff; transform: translateY(-1px); }
+        .sm-btn-orange { background: var(--sm-orange); color: #fff; }
+        .sm-btn-orange:hover { background: #a85a24; color: #fff; }
+        .sm-btn-outline { background: transparent; border: 1.5px solid var(--sm-green); color: var(--sm-green); }
+        .sm-btn-outline:hover { background: var(--sm-green); color: #fff; }
+        .sm-btn-sm { padding: 6px 16px; font-size: .8rem; }
+        .sm-btn-danger { background: #dc3545; color: #fff; }
+        .sm-btn-danger:hover { background: #b02a37; color: #fff; }
+
+        /* TABLE */
+        .sm-table { width: 100%; border-collapse: collapse; }
+        .sm-table th { background: var(--sm-green-light); color: var(--sm-green); font-size: .8rem; font-weight: 700; padding: 12px 14px; text-align: left; letter-spacing: .5px; }
+        .sm-table td { padding: 12px 14px; border-bottom: 1px solid #f0ece2; font-size: .88rem; vertical-align: middle; }
+        .sm-table tr:hover td { background: #faf8f0; }
+
+        /* STARS */
+        .stars { color: #ddd; font-size: 1.1rem; }
+        .stars .filled { color: #f5a623; }
+
+        /* FORM */
+        .sm-form-control { width: 100%; padding: 10px 14px; border: 1px solid #e4dfd2; border-radius: 10px; background: #fffefa; font: inherit; font-size: .9rem; outline: none; transition: border-color .2s; }
+        .sm-form-control:focus { border-color: #71896a; box-shadow: 0 0 0 3px rgba(56,86,59,.1); }
+        .sm-label { display: block; margin-bottom: 6px; font-size: .83rem; font-weight: 650; color: var(--sm-text); }
+
+        /* ALERT */
+        .sm-alert { padding: 14px 20px; border-radius: 12px; margin-bottom: 20px; font-size: .9rem; display: flex; align-items: center; gap: 10px; }
+        .sm-alert-success { background: #e8f5e9; color: #2e7d32; border: 1px solid #c8e6c9; }
+        .sm-alert-error { background: #fce4ec; color: #c62828; border: 1px solid #f8bbd0; }
+
+        /* VEG/NON-VEG */
+        .veg-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px; border-radius: 20px; font-size: .72rem; font-weight: 600; }
+        .veg-badge.veg { background: #e8f5e9; color: #2e7d32; border: 1px solid #a5d6a7; }
+        .veg-badge.non-veg { background: #fce4ec; color: #c62828; border: 1px solid #ef9a9a; }
+
+        /* RESPONSIVE */
+        @@media (max-width: 992px) {
+            .sm-sidebar { transform: translateX(-100%); }
+            .sm-sidebar.open { transform: translateX(0); }
+            .sm-main { margin-left: 0; padding: 20px 16px; }
+            .sm-toggle-btn { display: block; }
+        }
+
+        /* FOOTER */
+        .sm-footer { text-align: center; padding: 20px; color: var(--sm-muted); font-size: .78rem; margin-top: 40px; border-top: 1px solid #ece7d9; }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="sm-navbar">
+        <div style="display:flex;align-items:center;gap:16px;">
+            <button class="sm-toggle-btn" onclick="document.querySelector('.sm-sidebar').classList.toggle('open')">
+                <i class="fas fa-bars"></i>
+            </button>
+            <a class="sm-navbar-brand" asp-controller="Home" asp-action="Index">
+                <span class="brand-dot">✳</span>
+                smart<span style="color:#f5a623">mess</span>
+            </a>
+        </div>
+        <div class="sm-navbar-right">
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <span style="font-size:.85rem;opacity:.85;">
+                    <i class="fas fa-user-circle"></i> @User.Identity.Name
+                    <span class="badge bg-light text-dark ms-1" style="font-size:.7rem;">@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value</span>
+                </span>
+                <a asp-controller="Home" asp-action="Logout" title="Logout">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            }
+        </div>
+    </nav>
+
+    <!-- SIDEBAR -->
+    <aside class="sm-sidebar">
+        @if (User.IsInRole("Student"))
+        {
+            <div class="nav-section">Student Menu</div>
+            <a asp-controller="Student" asp-action="Dashboard" class="@(ViewContext.RouteData.Values["action"]?.ToString() == "Dashboard" ? "active" : "")">
+                <i class="fas fa-home"></i> Dashboard
+            </a>
+            <a asp-controller="Student" asp-action="TodayMenu" class="@(ViewContext.RouteData.Values["action"]?.ToString() == "TodayMenu" ? "active" : "")">
+                <i class="fas fa-utensils"></i> Today's Menu
+            </a>
+            <a asp-controller="Student" asp-action="MarkAttendance" class="@(ViewContext.RouteData.Values["action"]?.ToString() == "MarkAttendance" ? "active" : "")">
+                <i class="fas fa-calendar-check"></i> Mark Attendance
+            </a>
+            <a asp-controller="Student" asp-action="MyHistory" class="@(ViewContext.RouteData.Values["action"]?.ToString() == "MyHistory" ? "active" : "")">
+                <i class="fas fa-history"></i> My History
+            </a>
+            <a asp-controller="Student" asp-action="Notifications" class="@(ViewContext.RouteData.Values["action"]?.ToString() == "Notifications" ? "active" : "")">
+                <i class="fas fa-bell"></i> Notifications
+            </a>
+        }
+        else if (User.IsInRole("Staff"))
+        {
+            <div class="nav-section">Staff Menu</div>
+            <a asp-controller="Staff" asp-action="Dashboard" class="@(ViewContext.RouteData.Values["action"]?.ToString() == "Dashboard" ? "active" : "")">
+                <i class="fas fa-home"></i> Dashboard
+            </a>
+            <a asp-controller="Staff" asp-action="ManageMenu" class="@(ViewContext.RouteData.Values["action"]?.ToString() == "ManageMenu" ? "active" : "")">
+                <i class="fas fa-book-open"></i> Manage Menu
+            </a>
+            <a asp-controller="Staff" asp-action="CreateMeal" class="@(ViewContext.RouteData.Values["action"]?.ToString() == "CreateMeal" ? "active" : "")">
+                <i class="fas fa-plus-circle"></i> Add New Meal
+            </a>
+            <a asp-controller="Staff" asp-action="RecordWaste" class="@(ViewContext.RouteData.Values["action"]?.ToString() == "RecordWaste" ? "active" : "")">
+                <i class="fas fa-trash-alt"></i> Record Waste
+            </a>
+            <a asp-controller="Staff" asp-action="ViewAttendance" class="@(ViewContext.RouteData.Values["action"]?.ToString() == "ViewAttendance" ? "active" : "")">
+                <i class="fas fa-users"></i> View Attendance
+            </a>
+            <a asp-controller="Staff" asp-action="WasteHistory" class="@(ViewContext.RouteData.Values["action"]?.ToString() == "WasteHistory" ? "active" : "")">
+                <i class="fas fa-chart-bar"></i> Waste History
+            </a>
+        }
+        else if (User.IsInRole("Administrator"))
+        {
+            <div class="nav-section">Admin Menu</div>
+            <a asp-controller="Admin" asp-action="Dashboard" class="@(ViewContext.RouteData.Values["action"]?.ToString() == "Dashboard" ? "active" : "")">
+                <i class="fas fa-tachometer-alt"></i> Dashboard
+            </a>
+            <a asp-controller="Admin" asp-action="ManageUsers" class="@(ViewContext.RouteData.Values["action"]?.ToString() == "ManageUsers" ? "active" : "")">
+                <i class="fas fa-users-cog"></i> Manage Users
+            </a>
+            <a asp-controller="Admin" asp-action="ManageMenus" class="@(ViewContext.RouteData.Values["action"]?.ToString() == "ManageMenus" ? "active" : "")">
+                <i class="fas fa-book-open"></i> Manage Menus
+            </a>
+            <a asp-controller="Admin" asp-action="ViewFeedback" class="@(ViewContext.RouteData.Values["action"]?.ToString() == "ViewFeedback" ? "active" : "")">
+                <i class="fas fa-comment-dots"></i> View Feedback
+            </a>
+            <a asp-controller="Admin" asp-action="ViewRatings" class="@(ViewContext.RouteData.Values["action"]?.ToString() == "ViewRatings" ? "active" : "")">
+                <i class="fas fa-star"></i> View Ratings
+            </a>
+            <a asp-controller="Admin" asp-action="WasteAnalytics" class="@(ViewContext.RouteData.Values["action"]?.ToString() == "WasteAnalytics" ? "active" : "")">
+                <i class="fas fa-chart-pie"></i> Waste Analytics
+            </a>
+            <a asp-controller="Admin" asp-action="Reports" class="@(ViewContext.RouteData.Values["action"]?.ToString() == "Reports" ? "active" : "")">
+                <i class="fas fa-file-alt"></i> Reports
+            </a>
+        }
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="sm-main">
+        @if (TempData["Success"] != null)
+        {
+            <div class="sm-alert sm-alert-success">
+                <i class="fas fa-check-circle"></i> @TempData["Success"]
+            </div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="sm-alert sm-alert-error">
+                <i class="fas fa-exclamation-circle"></i> @TempData["Error"]
+            </div>
+        }
+
+        @RenderBody()
+
+        <footer class="sm-footer">
+            Smart Mess Management &copy; @DateTime.Now.Year — Made with care for a happier, less wasteful campus.
+        </footer>
+    </main>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

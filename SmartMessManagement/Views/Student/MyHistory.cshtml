@@ -1,0 +1,159 @@
+@{
+    ViewData["Title"] = "My Meal History";
+    Layout = "~/Views/Shared/_AuthLayout.cshtml";
+    var attendance = ViewBag.Attendance as List<MealAttendance> ?? new();
+    var ratings = ViewBag.Ratings as List<MealRating> ?? new();
+    var feedback = ViewBag.Feedback as List<Feedback> ?? new();
+}
+
+<h4 style="color:var(--sm-green);font-weight:750;margin-bottom:6px;"><i class="fas fa-history me-2"></i>My Meal History</h4>
+<p class="text-muted mb-4">View your recorded attendance, ratings, and submitted feedback.</p>
+
+<ul class="nav nav-pills mb-4" id="historyTabs" role="tablist">
+    <li class="nav-item">
+        <button class="nav-link active" id="att-tab" data-bs-toggle="pill" data-bs-target="#att-pane" type="button">
+            <i class="fas fa-calendar-check me-1"></i> Attendance (@attendance.Count)
+        </button>
+    </li>
+    <li class="nav-item ms-2">
+        <button class="nav-link" id="ratings-tab" data-bs-toggle="pill" data-bs-target="#ratings-pane" type="button">
+            <i class="fas fa-star me-1"></i> My Ratings (@ratings.Count)
+        </button>
+    </li>
+    <li class="nav-item ms-2">
+        <button class="nav-link" id="feedback-tab" data-bs-toggle="pill" data-bs-target="#feedback-pane" type="button">
+            <i class="fas fa-comment-dots me-1"></i> My Feedback (@feedback.Count)
+        </button>
+    </li>
+</ul>
+
+<div class="tab-content" id="historyTabContent">
+    <!-- ATTENDANCE -->
+    <div class="tab-pane fade show active" id="att-pane" role="tabpanel">
+        <div class="sm-card">
+            <h5>Meal Attendance Log</h5>
+            @if (attendance.Any())
+            {
+                <table class="sm-table">
+                    <thead>
+                        <tr>
+                            <th>Meal Date</th>
+                            <th>Meal Name</th>
+                            <th>Marked On</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var a in attendance)
+                        {
+                            <tr>
+                                <td>@a.Meal?.MealDate.ToString("dd MMM yyyy")</td>
+                                <td><strong>@a.Meal?.MealName</strong></td>
+                                <td>@a.MarkedAt.ToString("dd MMM, hh:mm tt")</td>
+                                <td>
+                                    @if (a.WillAttend)
+                                    {
+                                        <span class="badge bg-success">✅ Attended</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">❌ Skipped</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+            else
+            {
+                <p class="text-muted py-3">No attendance records found yet.</p>
+            }
+        </div>
+    </div>
+
+    <!-- RATINGS -->
+    <div class="tab-pane fade" id="ratings-pane" role="tabpanel">
+        <div class="sm-card">
+            <h5>My Dish Ratings</h5>
+            @if (ratings.Any())
+            {
+                <table class="sm-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Meal</th>
+                            <th>Dish Name</th>
+                            <th>Rating</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var r in ratings)
+                        {
+                            <tr>
+                                <td>@r.RatedAt.ToString("dd MMM yyyy")</td>
+                                <td>@r.Meal?.MealName</td>
+                                <td><strong>@r.MenuItem?.DishName</strong></td>
+                                <td>
+                                    @for (int s = 1; s <= 5; s++)
+                                    {
+                                        <i class="fas fa-star @(s <= r.Rating ? "text-warning" : "text-muted")" style="font-size:.9rem;"></i>
+                                    }
+                                    <span class="ms-1 fw-bold">@r.Rating/5</span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+            else
+            {
+                <p class="text-muted py-3">No dish ratings submitted yet.</p>
+            }
+        </div>
+    </div>
+
+    <!-- FEEDBACK -->
+    <div class="tab-pane fade" id="feedback-pane" role="tabpanel">
+        <div class="sm-card">
+            <h5>My Comments & Suggestions</h5>
+            @if (feedback.Any())
+            {
+                <table class="sm-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Meal</th>
+                            <th>Category</th>
+                            <th>Feedback</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var f in feedback)
+                        {
+                            <tr>
+                                <td>@f.SubmittedAt.ToString("dd MMM yyyy")</td>
+                                <td>@f.Meal?.MealName</td>
+                                <td>
+                                    @if (!string.IsNullOrWhiteSpace(f.Category))
+                                    {
+                                        <span class="badge" style="background:var(--sm-orange);">@f.Category</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">—</span>
+                                    }
+                                </td>
+                                <td>@f.Comment</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+            else
+            {
+                <p class="text-muted py-3">No feedback submitted yet.</p>
+            }
+        </div>
+    </div>
+</div>

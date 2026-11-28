@@ -1,0 +1,97 @@
+﻿@model SmartMessManagement.Models.LoginViewModel
+
+@{
+    ViewData["Title"] = "Login | Smart Mess";
+    var role = Model?.Role ?? "Student";
+    var roleName = role == "Staff" ? "Mess Staff" : role;
+}
+
+<div class="login-page">
+    <a class="login-brand" asp-controller="Home" asp-action="Index">
+        <span class="brand-symbol">✳</span>
+        <span>smart<span class="brand-highlight">mess</span></span>
+    </a>
+
+    <main class="login-layout">
+        <section class="login-welcome">
+            <span class="login-eyebrow">YOUR CAMPUS, YOUR TABLE</span>
+            <h1>Good food.<br /><span>Better days.</span></h1>
+            <p>Welcome back! Sign in to make your mess experience a little smarter.</p>
+
+            <div class="login-note">
+                <span class="note-symbol">✳</span>
+                <span>Every meal matters. Every choice counts.</span>
+            </div>
+        </section>
+
+        <section class="login-card">
+            <span class="login-card-label">WELCOME BACK</span>
+            <h2>Sign in</h2>
+            <p class="login-subtitle">
+                Continue to your @roleName portal.
+            </p>
+
+            <form asp-controller="Home" asp-action="Login" method="post">
+                @Html.AntiForgeryToken()
+
+                <input asp-for="Role" type="hidden" />
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger"
+                     role="alert"></div>
+
+                <label asp-for="UserId">Email or ID</label>
+                <input asp-for="UserId"
+                       type="text"
+                       placeholder="Enter your email or ID"
+                       autocomplete="username" />
+                <span asp-validation-for="UserId" class="text-danger"></span>
+
+                <label asp-for="Password">Password</label>
+                <input asp-for="Password"
+                       type="password"
+                       placeholder="Enter your password"
+                       autocomplete="current-password" />
+                <span asp-validation-for="Password" class="text-danger"></span>
+
+                <div class="login-options">
+                    <label class="remember-option">
+                        <input asp-for="RememberMe" />
+                        Remember me
+                    </label>
+
+                    <a href="#"
+                       onclick="alert('Password recovery will be added later.'); return false;">
+                        Forgot password?
+                    </a>
+                </div>
+
+                <button type="submit">
+                    Sign in <span aria-hidden="true">→</span>
+                </button>
+            </form>
+
+            @if (role == "Student")
+            {
+                <div style="text-align:center;margin-top:16px;">
+                    <span style="font-size:0.85rem;color:var(--login-muted);">New student? </span>
+                    <a asp-controller="Home" asp-action="Register" style="font-size:0.85rem;color:var(--login-green);font-weight:700;">
+                        Create an account →
+                    </a>
+                </div>
+            }
+
+            <a class="back-home" asp-controller="Home" asp-action="Index">
+                ← Back to homepage
+            </a>
+        </section>
+    </main>
+
+    <footer class="login-footer">
+        Made with care for a happier, less wasteful campus.
+    </footer>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

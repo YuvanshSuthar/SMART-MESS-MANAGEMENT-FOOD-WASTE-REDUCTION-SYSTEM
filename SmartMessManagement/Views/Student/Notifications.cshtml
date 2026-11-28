@@ -1,0 +1,66 @@
+@model List<Notification>
+@{ ViewData["Title"] = "Notifications"; Layout = "~/Views/Shared/_AuthLayout.cshtml"; }
+
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+        <h4 style="color:var(--sm-green);font-weight:750;margin:0;"><i class="fas fa-bell me-2"></i>Notifications</h4>
+        <p class="text-muted mb-0" style="font-size:.9rem;">Stay updated with menu updates, special meals, and daily announcements.</p>
+    </div>
+    @if (Model.Any(n => !n.IsRead))
+    {
+        <form asp-action="MarkAllNotificationsRead" method="post">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="sm-btn sm-btn-outline sm-btn-sm">
+                <i class="fas fa-check-double"></i> Mark All as Read
+            </button>
+        </form>
+    }
+</div>
+
+@if (Model.Any())
+{
+    <div class="row g-3">
+        @foreach (var n in Model)
+        {
+            <div class="col-12">
+                <div class="sm-card mb-0 d-flex align-items-start justify-content-between gap-3"
+                     style="background:@(n.IsRead ? "#fffdf7" : "#faf5e6");border-left:4px solid @(n.IsRead ? "#e8e3d5" : "var(--sm-orange)");">
+                    <div class="d-flex align-items-start gap-3">
+                        <div class="stat-icon mt-1" style="width:40px;height:40px;border-radius:50%;background:@(n.IsRead ? "#f0ece2" : "#fbe5ce");display:grid;place-items:center;">
+                            <i class="fas @(n.Type == "MenuUpdate" ? "fa-utensils text-success" : (n.Type == "FeedbackReminder" ? "fa-comment text-warning" : "fa-bell text-primary"))"></i>
+                        </div>
+                        <div>
+                            <div class="d-flex align-items-center gap-2 mb-1">
+                                <strong style="color:var(--sm-green);font-size:1rem;">@n.Title</strong>
+                                @if (!n.IsRead)
+                                {
+                                    <span class="badge bg-danger" style="font-size:.65rem;">NEW</span>
+                                }
+                            </div>
+                            <p class="mb-1 text-muted" style="font-size:.9rem;">@n.Message</p>
+                            <small class="text-muted"><i class="far fa-clock me-1"></i>@n.CreatedAt.ToString("dd MMM yyyy, hh:mm tt")</small>
+                        </div>
+                    </div>
+
+                    @if (!n.IsRead)
+                    {
+                        <form asp-action="MarkNotificationRead" asp-route-id="@n.NotificationID" method="post">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="sm-btn sm-btn-outline sm-btn-sm" title="Mark as read">
+                                <i class="fas fa-check"></i>
+                            </button>
+                        </form>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <div class="sm-card text-center py-5">
+        <i class="far fa-bell-slash fa-3x text-muted mb-3"></i>
+        <h5 class="text-muted">No notifications at this time</h5>
+        <p class="text-muted">You are all caught up!</p>
+    </div>
+}

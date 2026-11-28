@@ -1,0 +1,132 @@
+@model StudentDashboardViewModel
+@{ ViewData["Title"] = "Student Dashboard"; Layout = "~/Views/Shared/_AuthLayout.cshtml"; }
+
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+        <h4 style="color:var(--sm-green);font-weight:750;margin:0;">Welcome back, @Model.UserName! 👋</h4>
+        <p class="text-muted mb-0" style="font-size:.9rem;">Here's your mess overview for today.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="MarkAttendance" class="sm-btn sm-btn-primary"><i class="fas fa-calendar-check"></i> Mark Attendance</a>
+    </div>
+</div>
+
+<!-- TODAY'S MEALS -->
+<div class="sm-card">
+    <h5><i class="fas fa-utensils me-2"></i>Today's Menu — @DateTime.Today.ToString("dd MMM yyyy, dddd")</h5>
+    @if (Model.TodayMeals.Any())
+    {
+        <div class="row g-3">
+            @foreach (var meal in Model.TodayMeals)
+            {
+                <div class="col-md-6 col-lg-3">
+                    <div style="background:var(--sm-green-light);border-radius:14px;padding:20px;">
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <strong style="color:var(--sm-green);font-size:1.1rem;">@meal.MealName</strong>
+                            <span class="badge" style="background:var(--sm-green);font-size:.72rem;">
+                                @meal.StartTime.ToString(@"hh\:mm") - @meal.EndTime.ToString(@"hh\:mm")
+                            </span>
+                        </div>
+                        <p class="text-muted mb-2" style="font-size:.85rem;">@(meal.MenuDescription ?? "No description")</p>
+
+                        @{ var items = Model.TodayMenuItems.Where(mi => mi.MealID == meal.MealID).ToList(); }
+                        @if (items.Any())
+                        {
+                            <div class="mb-3">
+                                @foreach (var item in items)
+                                {
+                                    <span class="veg-badge @(item.IsVegetarian ? "veg" : "non-veg") me-1 mb-1">
+                                        <i class="fas fa-circle" style="font-size:.4rem;"></i> @item.DishName
+                                    </span>
+                                }
+                            </div>
+                        }
+
+                        <div class="d-flex gap-2">
+                            <a asp-action="RateMeal" asp-route-id="@meal.MealID" class="sm-btn sm-btn-outline sm-btn-sm">
+                                <i class="fas fa-star"></i> Rate
+                            </a>
+                            <a asp-action="SubmitFeedback" asp-route-id="@meal.MealID" class="sm-btn sm-btn-outline sm-btn-sm">
+                                <i class="fas fa-comment"></i> Feedback
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <p class="text-muted"><i class="fas fa-info-circle me-1"></i> No meals posted for today yet.</p>
+    }
+</div>
+
+<div class="row g-4">
+    <!-- RECENT ATTENDANCE -->
+    <div class="col-md-6">
+        <div class="sm-card">
+            <h5><i class="fas fa-calendar-check me-2"></i>Recent Attendance</h5>
+            @if (Model.MyAttendance.Any())
+            {
+                <table class="sm-table">
+                    <thead><tr><th>Date</th><th>Meal</th><th>Status</th></tr></thead>
+                    <tbody>
+                        @foreach (var att in Model.MyAttendance.Take(5))
+                        {
+                            <tr>
+                                <td>@att.MarkedAt.ToString("dd MMM")</td>
+                                <td>@att.Meal?.MealName</td>
+                                <td>
+                                    @if (att.WillAttend)
+                                    {
+                                        <span class="badge bg-success">✅ Attending</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">❌ Not Attending</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+            else
+            {
+                <p class="text-muted">No attendance records yet.</p>
+            }
+        </div>
+    </div>
+
+    <!-- NOTIFICATIONS -->
+    <div class="col-md-6">
+        <div class="sm-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0"><i class="fas fa-bell me-2"></i>Notifications</h5>
+                @if (Model.UnreadNotifications > 0)
+                {
+                    <span class="badge" style="background:var(--sm-orange);">@Model.UnreadNotifications new</span>
+                }
+            </div>
+            @if (Model.Notifications.Any())
+            {
+                @foreach (var notif in Model.Notifications)
+                {
+                    <div class="d-flex align-items-start gap-2 mb-3 p-2 rounded" style="background:@(notif.IsRead ? "transparent" : "#f5f0e0");">
+                        <i class="fas fa-info-circle mt-1" style="color:var(--sm-green);"></i>
+                        <div>
+                            <strong style="font-size:.85rem;">@notif.Title</strong>
+                            <p class="mb-0 text-muted" style="font-size:.8rem;">@notif.Message</p>
+                            <small class="text-muted">@notif.CreatedAt.ToString("dd MMM, hh:mm tt")</small>
+                        </div>
+                    </div>
+                }
+                <a asp-action="Notifications" class="sm-btn sm-btn-outline sm-btn-sm">View All</a>
+            }
+            else
+            {
+                <p class="text-muted">No notifications yet.</p>
+            }
+        </div>
+    </div>
+</div>

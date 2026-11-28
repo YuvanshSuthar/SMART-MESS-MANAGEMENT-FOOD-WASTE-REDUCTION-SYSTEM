@@ -1,0 +1,155 @@
+@model CreateMealViewModel
+@{ ViewData["Title"] = "Create Meal"; Layout = "~/Views/Shared/_AuthLayout.cshtml"; }
+
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <div class="sm-card">
+            <div class="d-flex align-items-center justify-content-between mb-3 pb-3" style="border-bottom:1px solid #f0ece2;">
+                <div>
+                    <h4 style="color:var(--sm-green);font-weight:750;margin:0;"><i class="fas fa-calendar-plus me-2"></i>Add Daily Meal Menu</h4>
+                    <p class="text-muted mb-0" style="font-size:.88rem;">Create meal session and add specific dishes with calories & nutrition.</p>
+                </div>
+                <a asp-action="ManageMenu" class="sm-btn sm-btn-outline sm-btn-sm">← Back</a>
+            </div>
+
+            <form asp-action="CreateMeal" method="post">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label asp-for="MealName" class="sm-label">Meal Type *</label>
+                        <select asp-for="MealName" class="sm-form-control">
+                            <option value="Breakfast">🍳 Breakfast (07:00 - 09:00 AM)</option>
+                            <option value="Lunch">🍛 Lunch (11:30 AM - 02:15 PM)</option>
+                            <option value="Hi-Tea">☕ Hi-Tea (04:00 - 05:30 PM)</option>
+                            <option value="Dinner">🍽️ Dinner (07:30 - 09:30 PM)</option>
+                        </select>
+                        <span asp-validation-for="MealName" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="MealDate" class="sm-label">Meal Date *</label>
+                        <input asp-for="MealDate" type="date" class="sm-form-control" />
+                        <span asp-validation-for="MealDate" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="StartTime" class="sm-label">Start Serving Time *</label>
+                        <input asp-for="StartTime" type="time" class="sm-form-control" />
+                        <span asp-validation-for="StartTime" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="EndTime" class="sm-label">End Serving Time *</label>
+                        <input asp-for="EndTime" type="time" class="sm-form-control" />
+                        <span asp-validation-for="EndTime" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="MenuDescription" class="sm-label">Description / Special Highlights</label>
+                        <input asp-for="MenuDescription" class="sm-form-control" placeholder="e.g. Special Sunday Feast, South Indian Specials..." />
+                    </div>
+                </div>
+
+                <div class="mt-4 pt-3" style="border-top:1px solid #f0ece2;">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="mb-0" style="color:var(--sm-green);font-size:1.1rem;"><i class="fas fa-utensils me-2"></i>Dishes in this Meal</h5>
+                        <button type="button" class="sm-btn sm-btn-outline sm-btn-sm" id="addDishBtn">
+                            <i class="fas fa-plus"></i> Add Another Dish
+                        </button>
+                    </div>
+
+                    <div id="dishContainer">
+                        @for (int i = 0; i < (Model.MenuItems.Count > 0 ? Model.MenuItems.Count : 1); i++)
+                        {
+                            <div class="dish-row p-3 mb-3 rounded" style="background:#fcfaf2;border:1px solid #ece7d9;">
+                                <div class="row g-2 align-items-end">
+                                    <div class="col-md-4">
+                                        <label class="sm-label">Dish Name *</label>
+                                        <input type="text" name="MenuItems[@i].DishName" class="sm-form-control" placeholder="e.g. Paneer Butter Masala" required />
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="sm-label">Category</label>
+                                        <select name="MenuItems[@i].Category" class="sm-form-control">
+                                            <option value="Main Course">Main Course</option>
+                                            <option value="Side">Side Dish</option>
+                                            <option value="Breads">Roti / Bread</option>
+                                            <option value="Dessert">Dessert</option>
+                                            <option value="Beverage">Beverage</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <label class="sm-label">Calories</label>
+                                        <input type="number" name="MenuItems[@i].Calories" class="sm-form-control" placeholder="kcal" />
+                                    </div>
+                                    <div class="col-md-2">
+                                        <div class="form-check mt-3">
+                                            <input type="checkbox" name="MenuItems[@i].IsVegetarian" class="form-check-input" value="true" checked id="veg_@i" />
+                                            <label class="form-check-label fw-bold" for="veg_@i" style="font-size:.85rem;">Veg</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2 mt-4">
+                    <button type="submit" class="sm-btn sm-btn-primary">
+                        <i class="fas fa-save"></i> Save & Notify Students
+                    </button>
+                    <a asp-action="ManageMenu" class="sm-btn sm-btn-outline">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let dishCount = @(Model.MenuItems.Count > 0 ? Model.MenuItems.Count : 1);
+        document.getElementById('addDishBtn').addEventListener('click', () => {
+            const container = document.getElementById('dishContainer');
+            const row = document.createElement('div');
+            row.className = 'dish-row p-3 mb-3 rounded';
+            row.style.background = '#fcfaf2';
+            row.style.border = '1px solid #ece7d9';
+            row.innerHTML = `
+                <div class="row g-2 align-items-end">
+                    <div class="col-md-4">
+                        <label class="sm-label">Dish Name *</label>
+                        <input type="text" name="MenuItems[${dishCount}].DishName" class="sm-form-control" placeholder="e.g. Dal Tadka" required />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="sm-label">Category</label>
+                        <select name="MenuItems[${dishCount}].Category" class="sm-form-control">
+                            <option value="Main Course">Main Course</option>
+                            <option value="Side">Side Dish</option>
+                            <option value="Breads">Roti / Bread</option>
+                            <option value="Dessert">Dessert</option>
+                            <option value="Beverage">Beverage</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="sm-label">Calories</label>
+                        <input type="number" name="MenuItems[${dishCount}].Calories" class="sm-form-control" placeholder="kcal" />
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-check mt-3">
+                            <input type="checkbox" name="MenuItems[${dishCount}].IsVegetarian" class="form-check-input" value="true" checked id="veg_${dishCount}" />
+                            <label class="form-check-label fw-bold" for="veg_${dishCount}" style="font-size:.85rem;">Veg</label>
+                        </div>
+                    </div>
+                    <div class="col-md-1">
+                        <button type="button" class="btn btn-outline-danger btn-sm" onclick="this.closest('.dish-row').remove()">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+            container.appendChild(row);
+            dishCount++;
+        });
+    </script>
+}

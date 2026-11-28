@@ -1,0 +1,89 @@
+@model List<FoodWaste>
+@{
+    ViewData["Title"] = "Waste History";
+    Layout = "~/Views/Shared/_AuthLayout.cshtml";
+    DateTime? startDate = ViewBag.StartDate;
+    DateTime? endDate = ViewBag.EndDate;
+    string? search = ViewBag.Search;
+}
+
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+        <h4 style="color:var(--sm-green);font-weight:750;margin:0;"><i class="fas fa-history me-2"></i>Food Waste History</h4>
+        <p class="text-muted mb-0" style="font-size:.9rem;">Complete historical audit of food prepared vs served vs wasted.</p>
+    </div>
+    <a asp-action="RecordWaste" class="sm-btn sm-btn-primary"><i class="fas fa-plus"></i> New Waste Entry</a>
+</div>
+
+<!-- FILTERS -->
+<div class="sm-card mb-4 py-3">
+    <form asp-action="WasteHistory" method="get" class="row g-3 align-items-end">
+        <div class="col-md-3">
+            <label class="sm-label">Search Food Item</label>
+            <input type="text" name="search" class="sm-form-control" placeholder="e.g. Rice, Dal..." value="@search" />
+        </div>
+        <div class="col-md-3">
+            <label class="sm-label">From Date</label>
+            <input type="date" name="startDate" class="sm-form-control" value="@(startDate?.ToString("yyyy-MM-dd"))" />
+        </div>
+        <div class="col-md-3">
+            <label class="sm-label">To Date</label>
+            <input type="date" name="endDate" class="sm-form-control" value="@(endDate?.ToString("yyyy-MM-dd"))" />
+        </div>
+        <div class="col-md-3">
+            <button type="submit" class="sm-btn sm-btn-outline me-2">Filter</button>
+            <a asp-action="WasteHistory" class="sm-btn sm-btn-outline">Reset</a>
+        </div>
+    </form>
+</div>
+
+<!-- TABLE -->
+<div class="sm-card">
+    @if (Model.Any())
+    {
+        <table class="sm-table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Meal</th>
+                    <th>Food Item</th>
+                    <th>Prepared</th>
+                    <th>Served</th>
+                    <th>Wasted</th>
+                    <th>Waste %</th>
+                    <th>Recorded By</th>
+                    <th>Remarks</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var w in Model)
+                {
+                    var pct = w.QuantityPrepared > 0 ? (w.QuantityWasted / w.QuantityPrepared) * 100 : 0;
+                    <tr>
+                        <td>@w.WasteDate.ToString("dd MMM yyyy")</td>
+                        <td>@w.Meal?.MealName</td>
+                        <td><strong>@w.FoodItem</strong></td>
+                        <td>@w.QuantityPrepared kg</td>
+                        <td>@w.QuantityServed kg</td>
+                        <td class="text-danger fw-bold">@w.QuantityWasted kg</td>
+                        <td>
+                            <span class="badge @(pct > 25 ? "bg-danger" : (pct > 15 ? "bg-warning text-dark" : "bg-success"))">
+                                @pct.ToString("F1")%
+                            </span>
+                        </td>
+                        <td>@w.RecordedByUser?.FullName</td>
+                        <td>@(w.Remarks ?? "—")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <div class="text-center py-5">
+            <i class="fas fa-trash-alt fa-3x text-muted mb-3"></i>
+            <h5 class="text-muted">No waste records found</h5>
+            <p class="text-muted">Try adjusting your filters or record a new entry.</p>
+        </div>
+    }
+</div>

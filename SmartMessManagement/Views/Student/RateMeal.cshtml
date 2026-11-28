@@ -1,0 +1,97 @@
+@model MealRatingViewModel
+@{ ViewData["Title"] = "Rate Meal"; Layout = "~/Views/Shared/_AuthLayout.cshtml"; }
+
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+        <h4 style="color:var(--sm-green);font-weight:750;margin:0;"><i class="fas fa-star me-2" style="color:#f5a623;"></i>Rate Dishes — @Model.MealName</h4>
+        <p class="text-muted mb-0" style="font-size:.9rem;">@Model.MealDate.ToString("dd MMMM yyyy") • Share your rating from 1 to 5 stars to help us know what's popular!</p>
+    </div>
+    <a asp-action="Dashboard" class="sm-btn sm-btn-outline sm-btn-sm">← Back to Dashboard</a>
+</div>
+
+<form asp-action="RateMeal" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="MealID" />
+    <input type="hidden" asp-for="MealName" />
+
+    @if (Model.Items.Any())
+    {
+        <div class="row g-4">
+            @for (int i = 0; i < Model.Items.Count; i++)
+            {
+                <div class="col-md-6 col-lg-4">
+                    <div class="sm-card h-100">
+                        <input type="hidden" name="Items[@i].MenuItemID" value="@Model.Items[i].MenuItemID" />
+                        <input type="hidden" name="Items[@i].DishName" value="@Model.Items[i].DishName" />
+
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <span class="veg-badge @(Model.Items[i].IsVegetarian ? "veg" : "non-veg")">
+                                <i class="fas fa-circle" style="font-size:.35rem;"></i> @(Model.Items[i].IsVegetarian ? "Veg" : "Non-Veg")
+                            </span>
+                            @if (!string.IsNullOrWhiteSpace(Model.Items[i].Category))
+                            {
+                                <small class="text-muted">@Model.Items[i].Category</small>
+                            }
+                        </div>
+
+                        <h5 style="color:var(--sm-green);font-size:1.15rem;margin-bottom:12px;">@Model.Items[i].DishName</h5>
+
+                        <label class="sm-label mb-2">Select Your Rating:</label>
+                        <div class="rating-stars" data-index="@i">
+                            <input type="hidden" name="Items[@i].Rating" id="rating_@i" value="@(Model.Items[i].Rating > 0 ? Model.Items[i].Rating : 5)" />
+                            <div class="d-flex gap-2 align-items-center">
+                                @for (int star = 1; star <= 5; star++)
+                                {
+                                    <i class="fas fa-star star-btn @((Model.Items[i].Rating > 0 ? Model.Items[i].Rating : 5) >= star ? "text-warning" : "text-muted")"
+                                       data-star="@star" style="font-size:1.6rem;cursor:pointer;transition:transform .15s;"></i>
+                                }
+                                <span class="ms-2 fw-bold text-muted" id="rating_text_@i">@(Model.Items[i].Rating > 0 ? $"{Model.Items[i].Rating}/5" : "5/5")</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="mt-4">
+            <button type="submit" class="sm-btn sm-btn-primary">
+                <i class="fas fa-paper-plane"></i> Submit Ratings
+            </button>
+        </div>
+    }
+    else
+    {
+        <div class="sm-card text-center py-5">
+            <i class="fas fa-utensils fa-3x text-muted mb-3"></i>
+            <h5 class="text-muted">No individual dishes listed to rate for this meal.</h5>
+        </div>
+    }
+</form>
+
+@section Scripts {
+    <script>
+        document.querySelectorAll('.rating-stars').forEach(wrapper => {
+            const index = wrapper.dataset.index;
+            const input = document.getElementById('rating_' + index);
+            const text = document.getElementById('rating_text_' + index);
+            const stars = wrapper.querySelectorAll('.star-btn');
+
+            stars.forEach(s => {
+                s.addEventListener('click', () => {
+                    const val = parseInt(s.dataset.star);
+                    input.value = val;
+                    text.innerText = val + '/5';
+                    stars.forEach(st => {
+                        if (parseInt(st.dataset.star) <= val) {
+                            st.classList.remove('text-muted');
+                            st.classList.add('text-warning');
+                        } else {
+                            st.classList.remove('text-warning');
+                            st.classList.add('text-muted');
+                        }
+                    });
+                });
+            });
+        });
+    </script>
+}

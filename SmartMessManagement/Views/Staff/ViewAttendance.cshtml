@@ -1,0 +1,98 @@
+@model List<MealAttendance>
+@{
+    ViewData["Title"] = "Meal Attendance Headcount";
+    Layout = "~/Views/Shared/_AuthLayout.cshtml";
+    var meals = ViewBag.Meals as List<Meal> ?? new();
+    var portions = ViewBag.Portions as List<PortionPreference> ?? new();
+}
+
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+        <h4 style="color:var(--sm-green);font-weight:750;margin:0;"><i class="fas fa-users me-2"></i>Today's Expected Meal Attendance</h4>
+        <p class="text-muted mb-0" style="font-size:.9rem;">Compare predicted attendees and portion sizes to cook the right quantity.</p>
+    </div>
+    <a asp-action="Dashboard" class="sm-btn sm-btn-outline sm-btn-sm">← Back</a>
+</div>
+
+<!-- MEAL BREAKDOWN CARDS -->
+<div class="row g-4 mb-4">
+    @foreach (var meal in meals)
+    {
+        var att = Model.Where(a => a.MealID == meal.MealID && a.WillAttend).ToList();
+        var mealPortions = portions.Where(p => p.MealID == meal.MealID).ToList();
+        var smallCount = mealPortions.Count(p => p.PortionSize == "Small");
+        var medCount = mealPortions.Count(p => p.PortionSize == "Medium");
+        var largeCount = mealPortions.Count(p => p.PortionSize == "Large");
+
+        <div class="col-md-6 col-lg-3">
+            <div class="sm-card h-100">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h5 class="mb-0" style="color:var(--sm-green);">@meal.MealName</h5>
+                    <span class="badge" style="background:var(--sm-orange);">@meal.StartTime.ToString(@"hh\:mm")</span>
+                </div>
+                <div class="my-3 text-center py-2 rounded" style="background:#f4f6e8;">
+                    <div style="font-size:2.2rem;font-weight:800;color:var(--sm-green);">@att.Count</div>
+                    <small class="text-muted fw-bold">Students Confirmed</small>
+                </div>
+
+                <h6 style="font-size:.78rem;font-weight:700;color:var(--sm-muted);text-transform:uppercase;" class="mb-2">Portion Breakdown</h6>
+                <div class="d-flex justify-content-between mb-1" style="font-size:.85rem;">
+                    <span>🥄 Small Portions:</span>
+                    <strong>@smallCount</strong>
+                </div>
+                <div class="d-flex justify-content-between mb-1" style="font-size:.85rem;">
+                    <span>🍽️ Medium Portions:</span>
+                    <strong>@medCount</strong>
+                </div>
+                <div class="d-flex justify-content-between" style="font-size:.85rem;">
+                    <span>🍛 Large Portions:</span>
+                    <strong>@largeCount</strong>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<!-- DETAILED ATTENDEE LIST -->
+<div class="sm-card">
+    <h5><i class="fas fa-list-check me-2"></i>Student Attendance Details</h5>
+    @if (Model.Any())
+    {
+        <table class="sm-table">
+            <thead>
+                <tr>
+                    <th>Student Name</th>
+                    <th>Email</th>
+                    <th>Meal</th>
+                    <th>Response</th>
+                    <th>Marked At</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td><strong>@item.User?.FullName</strong></td>
+                        <td>@item.User?.Email</td>
+                        <td>@item.Meal?.MealName</td>
+                        <td>
+                            @if (item.WillAttend)
+                            {
+                                <span class="badge bg-success">✅ Attending</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">❌ Not Attending</span>
+                            }
+                        </td>
+                        <td>@item.MarkedAt.ToString("dd MMM, hh:mm tt")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <p class="text-muted">No students have submitted attendance for today yet.</p>
+    }
+</div>

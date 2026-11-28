@@ -1,0 +1,53 @@
+@model FeedbackViewModel
+@{ ViewData["Title"] = "Submit Feedback"; Layout = "~/Views/Shared/_AuthLayout.cshtml"; }
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="sm-card">
+            <div class="d-flex align-items-center justify-content-between mb-3 pb-3" style="border-bottom:1px solid #f0ece2;">
+                <div>
+                    <h4 style="color:var(--sm-green);font-weight:750;margin:0;"><i class="fas fa-comment-dots me-2"></i>Meal Feedback</h4>
+                    <span class="badge" style="background:var(--sm-orange);margin-top:6px;">@Model.MealName • @(Model.MealDate?.ToString("dd MMM yyyy") ?? "Today")</span>
+                </div>
+                <a asp-action="Dashboard" class="sm-btn sm-btn-outline sm-btn-sm">← Back</a>
+            </div>
+
+            <p class="text-muted" style="font-size:.9rem;">
+                Your honest feedback directly guides the kitchen team to adjust seasoning, oil levels, portion sizes, and meal prep!
+            </p>
+
+            <form asp-action="SubmitFeedback" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="MealID" />
+
+                <div class="mb-4">
+                    <label class="sm-label">What best describes your feedback? (Optional)</label>
+                    <select asp-for="Category" class="sm-form-control">
+                        <option value="">-- Choose Category --</option>
+                        <option value="Very Tasty">😋 Very Tasty</option>
+                        <option value="Too Spicy">🌶️ Too Spicy</option>
+                        <option value="Too Oily">🫒 Too Oily</option>
+                        <option value="Cold Food">❄️ Cold Food</option>
+                        <option value="Less Salt">🧂 Less Salt</option>
+                        <option value="Portion Too Small">🥣 Portion Too Small</option>
+                        <option value="Overcooked / Undercooked">🥘 Overcooked / Undercooked</option>
+                        <option value="Other">💬 Other Suggestion</option>
+                    </select>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="Comment" class="sm-label">Your Comments / Details *</label>
+                    <textarea asp-for="Comment" rows="4" class="sm-form-control" placeholder="Tell us what you liked or how we can make this meal better..."></textarea>
+                    <span asp-validation-for="Comment" class="text-danger" style="font-size:.85rem;"></span>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="sm-btn sm-btn-primary">
+                        <i class="fas fa-paper-plane"></i> Submit Feedback
+                    </button>
+                    <a asp-action="Dashboard" class="sm-btn sm-btn-outline">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,70 @@
+@model SmartMessManagement.Models.ViewModels.RegisterViewModel
+
+@{
+    ViewData["Title"] = "Register | Smart Mess";
+}
+
+<div class="login-page">
+    <a class="login-brand" asp-controller="Home" asp-action="Index">
+        <span class="brand-symbol">✳</span>
+        <span>smart<span class="brand-highlight">mess</span></span>
+    </a>
+
+    <main class="login-layout">
+        <section class="login-welcome">
+            <span class="login-eyebrow">JOIN THE COMMUNITY</span>
+            <h1>Start your<br /><span>journey.</span></h1>
+            <p>Create your student account and help make your campus mess smarter and more sustainable.</p>
+            <div class="login-note">
+                <span class="note-symbol">✳</span>
+                <span>Together we can reduce food waste.</span>
+            </div>
+        </section>
+
+        <section class="login-card">
+            <span class="login-card-label">NEW STUDENT</span>
+            <h2>Register</h2>
+            <p class="login-subtitle">Create your student account.</p>
+
+            <form asp-controller="Home" asp-action="Register" method="post">
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+
+                <label asp-for="FullName">Full Name</label>
+                <input asp-for="FullName" type="text" placeholder="Enter your full name" autocomplete="name" />
+                <span asp-validation-for="FullName" class="text-danger"></span>
+
+                <label asp-for="Email">Email Address</label>
+                <input asp-for="Email" type="email" placeholder="Enter your email" autocomplete="email" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+
+                <label asp-for="Password">Password</label>
+                <input asp-for="Password" type="password" placeholder="Create a password (min 6 chars)" autocomplete="new-password" />
+                <span asp-validation-for="Password" class="text-danger"></span>
+
+                <label asp-for="ConfirmPassword">Confirm Password</label>
+                <input asp-for="ConfirmPassword" type="password" placeholder="Confirm your password" autocomplete="new-password" />
+                <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+
+                <div style="margin-top:24px;">
+                    <button type="submit">
+                        Create Account <span aria-hidden="true">→</span>
+                    </button>
+                </div>
+            </form>
+
+            <a class="back-home" asp-controller="Home" asp-action="Login" asp-route-role="Student">
+                Already have an account? Sign in
+            </a>
+        </section>
+    </main>
+
+    <footer class="login-footer">
+        Made with care for a happier, less wasteful campus.
+    </footer>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

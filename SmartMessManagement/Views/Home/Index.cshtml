@@ -1,0 +1,189 @@
+﻿@{
+    ViewData["Title"] = "Smart Mess";
+}
+
+<main class="smart-mess-page">
+
+    <div class="page-decoration page-decoration-left" aria-hidden="true"></div>
+    <div class="page-decoration page-decoration-bottom" aria-hidden="true"></div>
+
+    <section class="hero">
+        <div class="hero-copy">
+
+            <div class="hero-brandline">
+                <span class="mini-brand">SMART MESS</span>
+                <span class="brandline"></span>
+            </div>
+
+            <h1>Eat well.<br /><span>Waste less.</span></h1>
+
+            <p class="hero-description">
+                <strong>Your mess, made smarter.</strong><br />
+                Check menus, plan your meals, share feedback<br class="desktop-break" />
+                and help us reduce food waste together.
+            </p>
+
+            <a href="#portals" class="primary-button">
+                <span>Get Started</span>
+                <span class="button-arrow" aria-hidden="true">→</span>
+            </a>
+
+            <div class="hero-benefits">
+                <div class="benefit">
+                    <span class="benefit-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M20 3C11 3 5 7 5 14c0 2 1 3 3 3 7 0 11-6 12-14Z" />
+                            <path d="M3 21c3-7 7-10 13-14" />
+                        </svg>
+                    </span>
+                    <span>Mindful meals</span>
+                </div>
+
+                <div class="benefit">
+                    <span class="benefit-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24">
+                            <rect x="3" y="13" width="5" height="8" rx="1" />
+                            <rect x="10" y="8" width="5" height="13" rx="1" />
+                            <rect x="17" y="3" width="5" height="18" rx="1" />
+                        </svg>
+                    </span>
+                    <span>Less food waste</span>
+                </div>
+
+                <div class="benefit">
+                    <span class="benefit-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24">
+                            <circle cx="9" cy="8" r="3" />
+                            <circle cx="17" cy="9" r="2.5" />
+                            <path d="M3 20v-2a6 6 0 0 1 12 0v2Z" />
+                            <path d="M16 14a5 5 0 0 1 5 5h-4" />
+                        </svg>
+                    </span>
+                    <span>Happier campus</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="hero-visual">
+            <div class="hero-photo-halo"></div>
+
+            <div class="hero-photo">
+                <img src="~/images/mess-line.jpg"
+                     alt="A student choosing food at a college cafeteria counter" />
+            </div>
+
+            <svg class="botanical botanical-left" viewBox="0 0 150 270"
+                 aria-hidden="true">
+                <path d="M34 266C55 198 54 118 32 15" />
+                <path d="M40 113C12 96 4 65 8 37C33 51 46 78 40 113Z" />
+                <path d="M40 113C71 91 89 62 96 32C64 45 46 73 40 113Z" />
+                <path d="M35 168C7 153 -1 128 4 106C27 119 39 140 35 168Z" />
+                <path d="M35 168C65 151 84 128 95 102C65 111 44 134 35 168Z" />
+                <path d="M30 220C8 210 -2 190 2 172C23 180 34 198 30 220Z" />
+            </svg>
+
+            <div class="decorative-dots" aria-hidden="true">
+                <span></span><span></span><span></span>
+                <span></span><span></span><span></span>
+                <span></span><span></span><span></span>
+            </div>
+
+            <svg class="botanical botanical-bottom" viewBox="0 0 100 120"
+                 aria-hidden="true">
+                <path d="M12 8C25 49 46 82 83 111" />
+                <path d="M25 43C8 39 1 25 2 13C18 18 26 29 25 43Z" />
+                <path d="M42 65C39 45 51 33 66 28C67 45 57 59 42 65Z" />
+                <path d="M61 85C61 66 75 56 91 56C88 72 76 82 61 85Z" />
+            </svg>
+        </div>
+    </section>
+
+    <section class="portal-section" id="portals">
+        <div class="portal-heading">
+            <span class="section-eyebrow">WELCOME TO SMART MESS</span>
+            <h2>Choose your space to continue</h2>
+        </div>
+
+        <div class="portal-grid">
+
+            <!-- STUDENT -->
+            <a asp-controller="Home"
+               asp-action="Login"
+               asp-route-role="Student"
+               class="portal-card student-portal">
+
+                <span class="portal-icon" aria-hidden="true">
+                    <svg viewBox="0 0 48 48">
+                        <path class="icon-filled"
+                              d="M3 16 24 6 45 16 24 26Z" />
+                        <path d="M11 21V32C18 38 30 38 37 32V21" />
+                        <path d="M43 17V31" />
+                        <circle cx="43" cy="35" r="2.5" class="icon-filled" />
+                        <path d="M7 22V37" />
+                    </svg>
+                </span>
+
+                <span class="portal-content">
+                    <strong>Student</strong>
+                    <span>View menu, plan meals, give feedback and make thoughtful choices.</span>
+                </span>
+
+                <span class="portal-arrow" aria-hidden="true">→</span>
+            </a>
+
+            <!-- MESS STAFF -->
+            <a asp-controller="Home"
+               asp-action="Login"
+               asp-route-role="Staff"
+               class="portal-card staff-portal">
+
+                <span class="portal-icon" aria-hidden="true">
+                    <svg viewBox="0 0 48 48">
+                        <path d="M12 25
+                        C6 25 3 21 3 16
+                        C3 10 8 6 14 8
+                        C16 3 22 2 26 5
+                        C31 2 36 5 37 10
+                        C43 9 46 14 45 19
+                        C44 23 40 25 36 25
+                        L36 37 L12 37Z" />
+                        <path d="M12 25V37M36 25V37" />
+                        <path d="M12 31H36" />
+                        <path d="M17 37V41H31V37" />
+                    </svg>
+                </span>
+
+                <span class="portal-content">
+                    <strong>Mess Staff</strong>
+                    <span>Manage menus, record food quantities and track food waste.</span>
+                </span>
+
+                <span class="portal-arrow" aria-hidden="true">→</span>
+            </a>
+
+            <!-- ADMINISTRATOR -->
+            <a asp-controller="Home"
+               asp-action="Login"
+               asp-route-role="Administrator"
+               class="portal-card admin-portal">
+
+                <span class="portal-icon" aria-hidden="true">
+                    <svg viewBox="0 0 48 48">
+                        <rect class="icon-filled" x="7" y="25" width="9" height="17" rx="2" />
+                        <rect class="icon-filled" x="20" y="15" width="9" height="27" rx="2" />
+                        <rect class="icon-filled" x="33" y="5" width="9" height="37" rx="2" />
+                    </svg>
+                </span>
+
+                <span class="portal-content">
+                    <strong>Administrator</strong>
+                    <span>View insights, monitor feedback and promote a more sustainable mess.</span>
+                </span>
+
+                <span class="portal-arrow" aria-hidden="true">→</span>
+            </a>
+
+        </div>
+    </section>
+
+</main>

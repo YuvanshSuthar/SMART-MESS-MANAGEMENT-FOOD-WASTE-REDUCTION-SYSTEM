@@ -1,0 +1,112 @@
+@model FoodWasteRecordViewModel
+@{ ViewData["Title"] = "Record Food Waste"; Layout = "~/Views/Shared/_AuthLayout.cshtml"; }
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="sm-card">
+            <div class="d-flex align-items-center justify-content-between mb-3 pb-3" style="border-bottom:1px solid #f0ece2;">
+                <div>
+                    <h4 style="color:var(--sm-green);font-weight:750;margin:0;"><i class="fas fa-trash-alt me-2" style="color:#c62828;"></i>Record Food Waste</h4>
+                    <p class="text-muted mb-0" style="font-size:.88rem;">Track quantity prepared, served, and leftover to calculate waste % automatically.</p>
+                </div>
+                <a asp-action="Dashboard" class="sm-btn sm-btn-outline sm-btn-sm">← Back</a>
+            </div>
+
+            <form asp-action="RecordWaste" method="post">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <div class="mb-3">
+                    <label asp-for="MealID" class="sm-label">Select Meal Session *</label>
+                    <select asp-for="MealID" class="sm-form-control">
+                        <option value="">-- Choose Meal --</option>
+                        @foreach (var meal in Model.AvailableMeals)
+                        {
+                            <option value="@meal.MealID">@meal.MealName (@meal.MealDate.ToString("dd MMM yyyy") - @meal.StartTime.ToString(@"hh\:mm"))</option>
+                        }
+                    </select>
+                    <span asp-validation-for="MealID" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="FoodItem" class="sm-label">Food Item / Dish Name *</label>
+                    <input asp-for="FoodItem" class="sm-form-control" placeholder="e.g. Cooked Rice, Paneer Gravy, Mix Dal..." />
+                    <span asp-validation-for="FoodItem" class="text-danger"></span>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4">
+                        <label asp-for="QuantityPrepared" class="sm-label">Quantity Prepared (kg) *</label>
+                        <input asp-for="QuantityPrepared" type="number" step="0.1" class="sm-form-control" id="qtyPrep" oninput="calcWaste()" />
+                        <span asp-validation-for="QuantityPrepared" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="QuantityServed" class="sm-label">Quantity Served (kg) *</label>
+                        <input asp-for="QuantityServed" type="number" step="0.1" class="sm-form-control" id="qtyServed" oninput="calcWaste()" />
+                        <span asp-validation-for="QuantityServed" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="QuantityWasted" class="sm-label">Quantity Wasted / Left (kg) *</label>
+                        <input asp-for="QuantityWasted" type="number" step="0.1" class="sm-form-control" id="qtyWaste" oninput="calcWaste()" />
+                        <span asp-validation-for="QuantityWasted" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <!-- AUTO CALCULATED BANNER -->
+                <div class="p-3 mb-4 rounded" id="calcBanner" style="background:#f4f6e8;border:1px solid #dce2b8;display:none;">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="fw-bold" style="color:var(--sm-green);">Calculated Food Waste:</span>
+                        <span class="badge" id="wasteBadge" style="font-size:1rem;background:var(--sm-orange);">0% Waste</span>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="Remarks" class="sm-label">Remarks / Reason for Waste (Optional)</label>
+                    <textarea asp-for="Remarks" rows="3" class="sm-form-control" placeholder="e.g. Lower than expected attendance, recipe too salty, weather was rainy..."></textarea>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="sm-btn sm-btn-primary">
+                        <i class="fas fa-save"></i> Save Waste Record
+                    </button>
+                    <a asp-action="Dashboard" class="sm-btn sm-btn-outline">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function calcWaste() {
+            const prep = parseFloat(document.getElementById('qtyPrep').value) || 0;
+            const served = parseFloat(document.getElementById('qtyServed').value) || 0;
+            let waste = parseFloat(document.getElementById('qtyWaste').value) || 0;
+
+            // Auto-fill waste if user enters prep and served
+            if (prep > 0 && served > 0 && (!waste || waste === 0)) {
+                if (prep >= served) {
+                    waste = prep - served;
+                    document.getElementById('qtyWaste').value = waste.toFixed(1);
+                }
+            }
+
+            if (prep > 0) {
+                const pct = ((waste / prep) * 100).toFixed(1);
+                const banner = document.getElementById('calcBanner');
+                const badge = document.getElementById('wasteBadge');
+                banner.style.display = 'block';
+                badge.innerText = pct + '% Food Wasted (' + waste + ' kg of ' + prep + ' kg)';
+                if (pct > 25) {
+                    badge.style.background = '#c62828';
+                } else if (pct > 15) {
+                    badge.style.background = '#c66b2e';
+                } else {
+                    badge.style.background = '#2e7d32';
+                }
+            }
+        }
+    </script>
+}

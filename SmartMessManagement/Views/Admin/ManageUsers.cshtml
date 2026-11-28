@@ -1,0 +1,92 @@
+@model List<User>
+@{
+    ViewData["Title"] = "Manage Users";
+    Layout = "~/Views/Shared/_AuthLayout.cshtml";
+    string? roleFilter = ViewBag.RoleFilter;
+    string? search = ViewBag.Search;
+}
+
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+        <h4 style="color:var(--sm-green);font-weight:750;margin:0;"><i class="fas fa-users-cog me-2"></i>User Management</h4>
+        <p class="text-muted mb-0" style="font-size:.9rem;">Manage student, mess staff, and administrator accounts.</p>
+    </div>
+</div>
+
+<!-- FILTERS -->
+<div class="sm-card mb-4 py-3">
+    <form asp-action="ManageUsers" method="get" class="row g-3 align-items-end">
+        <div class="col-md-4">
+            <label class="sm-label">Search by Name or Email</label>
+            <input type="text" name="search" class="sm-form-control" placeholder="Search..." value="@search" />
+        </div>
+        <div class="col-md-3">
+            <label class="sm-label">Filter by Role</label>
+            <select name="role" class="sm-form-control">
+                <option value="">All Roles</option>
+                <option value="Student" selected="@(roleFilter == "Student")">Student</option>
+                <option value="Staff" selected="@(roleFilter == "Staff")">Mess Staff</option>
+                <option value="Administrator" selected="@(roleFilter == "Administrator")">Administrator</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <button type="submit" class="sm-btn sm-btn-outline me-2">Filter</button>
+            <a asp-action="ManageUsers" class="sm-btn sm-btn-outline">Reset</a>
+        </div>
+    </form>
+</div>
+
+<!-- USERS TABLE -->
+<div class="sm-card">
+    @if (Model.Any())
+    {
+        <table class="sm-table">
+            <thead>
+                <tr>
+                    <th>User ID</th>
+                    <th>Full Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Registered At</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var u in Model)
+                {
+                    <tr>
+                        <td>#@u.UserID</td>
+                        <td><strong>@u.FullName</strong></td>
+                        <td>@u.Email</td>
+                        <td>
+                            <span class="badge @(u.Role == "Administrator" ? "bg-dark" : (u.Role == "Staff" ? "bg-warning text-dark" : "bg-success"))">
+                                @u.Role
+                            </span>
+                        </td>
+                        <td>@u.CreatedAt.ToString("dd MMM yyyy")</td>
+                        <td>
+                            <div class="d-flex gap-1">
+                                <a asp-action="EditUser" asp-route-id="@u.UserID" class="sm-btn sm-btn-outline sm-btn-sm">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                @if (u.Email != User.Identity?.Name)
+                                {
+                                    <form asp-action="DeleteUser" asp-route-id="@u.UserID" method="post" onsubmit="return confirm('Delete user @u.FullName?');">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="sm-btn sm-btn-danger sm-btn-sm">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </form>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <p class="text-muted">No users found matching your search.</p>
+    }
+</div>
